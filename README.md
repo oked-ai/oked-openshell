@@ -6,7 +6,7 @@ OKed pauses one risky action from an agent in NVIDIA OpenShell and asks a person
 
 ![A merge waits for a yes or no, then the agent continues with a signed receipt.](docs/oked-flow.png)
 
-Live approval surfaces are Telegram and the [web dashboard](https://oked.ai/docs). iPhone app coming soon.
+Live approval surfaces are Telegram, the [web dashboard](https://oked.ai/docs), and the [OKed iPhone app](https://apps.apple.com/app/oked/id6824192679). The iPhone app approves or denies with Face ID.
 
 OKed is an approval layer for AI agents ([oked.ai](https://oked.ai)). This repository is the OpenShell integration. It is an early preview. The catalog covers GitHub REST calls such as comments, branches, pull requests, merges, and branch deletes. GitHub GraphQL mutations are classified separately, as described below.
 
