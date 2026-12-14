@@ -21,4 +21,4 @@ First tagged release. Early preview.
 - A local state file keeps retry state across restarts, so a restart never creates a second approval.
 - Tested with OpenShell 0.1.2 and 0.1.3.
 
-Known limits at this release: `git push` is not covered, and OpenShell has no "pending" result ([NVIDIA/OpenShell#4406](https://github.com/NVIDIA/OpenShell/issues/4406)).
+Known limits at this release: `git push` is not covered, and OpenShell has no "pending" result ([ai-openshell/openshell#4406](https://github.com/ai-openshell/openshell/issues/4406)).

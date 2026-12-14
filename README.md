@@ -16,7 +16,7 @@ OKed runs as an OpenShell supervisor middleware. OpenShell calls it after networ
 
 Register the service in the gateway, then name it from the sandbox policy. The example registration name is `oked-approval`. The service advertises one binding, `http_request_pre_credentials`. It takes no policy `config` object. Settings live in `oked-openshell.yaml`.
 
-OpenShell has no result that means "a person is deciding." The upstream request for that result is [NVIDIA/OpenShell#4406](https://github.com/NVIDIA/OpenShell/issues/4406), and it is still open. Until that exists, OKed denies at once with a `reason_code`, creates the approval after the reply, and allows one identical retry after a yes.
+OpenShell has no result that means "a person is deciding." The upstream request for that result is [ai-openshell/openshell#4406](https://github.com/ai-openshell/openshell/issues/4406), and it is still open. Until that exists, OKed denies at once with a `reason_code`, creates the approval after the reply, and allows one identical retry after a yes.
 
 ### OpenShell versions
 
@@ -204,7 +204,7 @@ sequenceDiagram
   M-->>O: deny, oked_approval_pending_retry_same_request_every_60s_up_to_10m
   O-->>A: 403 middleware_denied + reason_code
   M->>K: POST /api/v1/approve (after the reply)
-  K->>H: Telegram and the web dashboard
+  K->>H: Telegram, the web dashboard, and the OKed iPhone app
   H->>K: Approve
   K-->>M: decision + signed receipt
   A->>O: same request again (retry)
@@ -290,12 +290,12 @@ One JSON line per event on stdout, with a `ts` field. An `evaluate` line has the
 
 ### Limits
 
-- **No pending result.** OKed denies and the agent retries. [NVIDIA/OpenShell#4406](https://github.com/NVIDIA/OpenShell/issues/4406) is open.
-- **Keep evaluations short.** [NVIDIA/OpenShell#4462](https://github.com/NVIDIA/OpenShell/issues/4462) was closed as not planned on 2026-12-05. It reports that a request waiting for an evaluation slot can lose an upstream connection, and that `api.github.com` closes an idle connection after about 5 seconds. This service does GitHub lookups and approval creation after the reply.
+- **No pending result.** OKed denies and the agent retries. [ai-openshell/openshell#4406](https://github.com/ai-openshell/openshell/issues/4406) is open.
+- **Keep evaluations short.** [ai-openshell/openshell#4462](https://github.com/ai-openshell/openshell/issues/4462) was closed as not planned on 2026-12-05. It reports that a request waiting for an evaluation slot can lose an upstream connection, and that `api.github.com` closes an idle connection after about 5 seconds. This service does GitHub lookups and approval creation after the reply.
 - **`git push` is outside this middleware.** The demo profile does not allow `git-receive-pack`, and the policy attaches OKed to `api.github.com` only. The demo uses the REST API.
 - **MCP over HTTP is not parsed.** A JSON-RPC body is opaque. A POST is a write, so the default tier is `review` and it needs approval.
 - **WebSocket messages are not inspected.** The service does not advertise that binding.
-- **`originating_process` is unused here.** Routing uses `sandbox_id`, then the sandbox name, then `approvers.default`. [NVIDIA/OpenShell#4269](https://github.com/NVIDIA/OpenShell/issues/4269), which asked OpenShell to populate the field, was closed as completed on 2026-11-12. Checks recorded in this repo on OpenShell 0.1.3 saw the field empty.
+- **`originating_process` is unused here.** Routing uses `sandbox_id`, then the sandbox name, then `approvers.default`. [ai-openshell/openshell#4269](https://github.com/ai-openshell/openshell/issues/4269), which asked OpenShell to populate the field, was closed as completed on 2026-11-12. Checks recorded in this repo on OpenShell 0.1.3 saw the field empty.
 - **Loopback registration disables extension authentication** when `allow_insecure_transport` is true.
 - **Retry state is local to one machine.** It survives a restart of this process. It does not follow a move to another host.
 - **`binding_policy` can stay at the default, `dynamic`.** This service advertises only `http_request_pre_credentials`. Set `allowlist` with that binding if you want the gateway to require it. `allowlist` and `exact` need a supervisor new enough to enforce them (OpenShell 0.1.6). Older supervisors ignore those fields.
