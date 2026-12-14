@@ -20,4 +20,4 @@ A problem in NVIDIA OpenShell itself goes to the
 [NVIDIA OpenShell security policy](https://github.com/NVIDIA/OpenShell/blob/main/SECURITY.md).
 
 A problem in the OKed service, signed receipts, or the approval apps goes to
-[oked.ai/security](https://oked.ai/security).
+[oked.ai/privacy](https://oked.ai/privacy).

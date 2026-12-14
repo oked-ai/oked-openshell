@@ -6,7 +6,7 @@ OKed pauses one risky action from an agent in NVIDIA OpenShell and asks a person
 
 ![A merge waits for a yes or no, then the agent continues with a signed receipt.](docs/oked-flow.png)
 
-Live approval surfaces are Telegram, the [web dashboard](https://oked.ai/docs), and the [OKed iPhone app](https://apps.apple.com/app/oked/id6824192679). The iPhone app approves or denies with Face ID.
+Live approval surfaces are Telegram, the [web dashboard](https://oked.ai/dashboard), and the [OKed iPhone app](https://apps.apple.com/app/oked/id6824192679). The iPhone app approves or denies with Face ID.
 
 OKed is an approval layer for AI agents ([oked.ai](https://oked.ai)). This repository is the OpenShell integration. It is an early preview. The catalog covers GitHub REST calls such as comments, branches, pull requests, merges, and branch deletes. GitHub GraphQL mutations are classified separately, as described below.
 
@@ -147,7 +147,7 @@ rules: []
 
 `pending_window_minutes` plus `grant_valid_minutes` must be 30 or less. The state file is mode 600. It holds request hashes, approval ids, and status. It holds no API key.
 
-An approver group is an OKed API key. OKed sends the approval to Telegram and the web dashboard of the operator who owns that key.
+An approver group is an OKed API key. OKed sends the approval to Telegram, the web dashboard, and the OKed iPhone app of the operator who owns that key.
 
 ### GitHub read token (optional)
 
@@ -216,7 +216,7 @@ sequenceDiagram
 1. OpenShell policy allows the request and calls the middleware.
 2. OKed parses the request, classifies it, and hashes it.
 3. For `review` and `high_stakes`, OKed denies at once. The `reason_code` tells the agent to retry the same request. After the reply, OKed creates the approval.
-4. The person decides in Telegram or on the web dashboard. The approval window is 10 minutes (`approval.pending_window_minutes`).
+4. The person decides in Telegram, on the web dashboard, or in the OKed iPhone app. The approval window is 10 minutes (`approval.pending_window_minutes`).
 5. The agent sends the same request again. OKed matches the hash. A yes allows one request, and only within `grant_valid_minutes` (default 5) after the decision. A later identical request needs a new approval.
 
 The hash is the hex SHA-256 of these fields joined by newlines: sandbox id, method, lowercased host, path, query, and the hex SHA-256 of the body. The query keeps the order the agent sent. The body is hashed before OpenShell injects credentials.
@@ -291,11 +291,11 @@ One JSON line per event on stdout, with a `ts` field. An `evaluate` line has the
 ### Limits
 
 - **No pending result.** OKed denies and the agent retries. [NVIDIA/OpenShell#4406](https://github.com/NVIDIA/OpenShell/issues/4406) is open.
-- **Keep evaluations short.** [NVIDIA/OpenShell#4462](https://github.com/NVIDIA/OpenShell/issues/4462) is open. It reports that a request waiting for an evaluation slot can lose an upstream connection, and that `api.github.com` closes an idle connection after about 5 seconds. This service does GitHub lookups and approval creation after the reply.
+- **Keep evaluations short.** [NVIDIA/OpenShell#4462](https://github.com/NVIDIA/OpenShell/issues/4462) was closed as not planned on 2026-12-05. It reports that a request waiting for an evaluation slot can lose an upstream connection, and that `api.github.com` closes an idle connection after about 5 seconds. This service does GitHub lookups and approval creation after the reply.
 - **`git push` is outside this middleware.** The demo profile does not allow `git-receive-pack`, and the policy attaches OKed to `api.github.com` only. The demo uses the REST API.
 - **MCP over HTTP is not parsed.** A JSON-RPC body is opaque. A POST is a write, so the default tier is `review` and it needs approval.
 - **WebSocket messages are not inspected.** The service does not advertise that binding.
-- **`originating_process` is unused here.** Routing uses `sandbox_id`, then the sandbox name, then `approvers.default`. [NVIDIA/OpenShell#4269](https://github.com/NVIDIA/OpenShell/issues/4269) asks OpenShell to populate the field and is still open. Checks recorded in this repo on OpenShell 0.1.3 saw the field empty.
+- **`originating_process` is unused here.** Routing uses `sandbox_id`, then the sandbox name, then `approvers.default`. [NVIDIA/OpenShell#4269](https://github.com/NVIDIA/OpenShell/issues/4269), which asked OpenShell to populate the field, was closed as completed on 2026-11-12. Checks recorded in this repo on OpenShell 0.1.3 saw the field empty.
 - **Loopback registration disables extension authentication** when `allow_insecure_transport` is true.
 - **Retry state is local to one machine.** It survives a restart of this process. It does not follow a move to another host.
 - **`binding_policy` can stay at the default, `dynamic`.** This service advertises only `http_request_pre_credentials`. Set `allowlist` with that binding if you want the gateway to require it. `allowlist` and `exact` need a supervisor new enough to enforce them (OpenShell 0.1.6). Older supervisors ignore those fields.
@@ -314,7 +314,7 @@ CI runs both on Node.js 22 and 24.
 - OKed: [oked.ai](https://oked.ai)
 - Docs: [oked.ai/docs](https://oked.ai/docs)
 - Verify a receipt: [oked.ai/docs#verify](https://oked.ai/docs/#verify) and `npx @oked/verify`
-- Security of the OKed service: [oked.ai/security](https://oked.ai/security)
+- Privacy of the OKed service: [oked.ai/privacy](https://oked.ai/privacy)
 - Sign up: [oked.ai/signup](https://oked.ai/signup)
 - This repository's security reports: [SECURITY.md](SECURITY.md)
 - OpenShell 0.1.6 middleware: [docs.nvidia.com/openshell/v0.1.6](https://docs.nvidia.com/openshell/v0.1.6/extensibility/supervisor-middleware)
